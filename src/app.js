@@ -1,23 +1,24 @@
 const express = require("express");
 const cors = require("cors");
-const userRoutes = require("./routes/UserRouter");
-
+const attendeesRoutes = require("./routes/attendees");
+const speakersRoutes = require("./routes/speakers");
+const {AppError} = require("./middlewares/appError");
+const globalErrorHandler = require('./middlewares/globalErrorHandler');
 
 const app = express();
 app.use(cors({
-  origin: ["http://localhost:4200", "https://adminapi.mysoulmate.co.in"], // update this with your real frontend URL
+  origin: ["http://localhost:4200"],
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true
 }));
 app.use(express.json());
 
-// Routes
-app.use("/api/users", userRoutes);
-
-// Test root
-app.get("/test", (req, res) => {
-  res.send("API is working ✅");
+app.use('/attendees', attendeesRoutes);
+app.use('/speakers', speakersRoutes);
+app.use((req, res, next) => {
+    next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
 });
+app.use(globalErrorHandler);
 
 module.exports = app;
