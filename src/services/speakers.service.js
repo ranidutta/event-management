@@ -8,11 +8,11 @@ const {AppError} = require("../middlewares/appError");
 
 async function getSpeakerAttendees (speakerId, query) {
   try {
-        // 1) Validate & load speaker
+       // check if speaker exist or not
       const speaker = await Speaker.findById(speakerId);
       if (!speaker) throw new AppError("Speaker not found in database.", StatusCodes.NOT_FOUND);
 
-      // 2) Pagination setup
+      //Pagination
       const { limit, offset, page } = getPagination(query);
 
       // 3) Base (unselected) query for reuse
@@ -20,7 +20,7 @@ async function getSpeakerAttendees (speakerId, query) {
         .join('event_speakers as es', 'es.event_id', 'e.id')
         .where('es.speaker_id', speaker.id);
 
-      // 3a) COUNT query — IMPORTANT: clear selects & order, then count distinct
+     
       const countRow = await base
         .clone()
         .clearSelect()

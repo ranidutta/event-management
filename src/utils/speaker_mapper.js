@@ -1,14 +1,12 @@
 
 function mapEventsWithAttendees(events, attendeesByEvent) {
+    
   return events.map(ev => ({
     title: ev.title,
     start_date: ev.start_date,
     attendees: attendeesByEvent[ev.id] || []
   }));
 }
-
-
-
 
 function shapeSpeakerAttendeesResponse({ speaker, events, attendeesByEvent, page, limit, count }) {
   const shapedEvents = mapEventsWithAttendees(events, attendeesByEvent);

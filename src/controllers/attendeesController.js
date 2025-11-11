@@ -6,7 +6,7 @@ const {AppError} = require("../middlewares/appError");
 async function attendeeDashboard(req, res, next) {
   try {
     console.log(req.params.id);
-    if(!req.params.id || req.params.id < 0 || req.params.id === NaN || req.params.id == null || Number.isNaN(+req.params.id)) {
+    if(!req.params.id || req.params.id < 0 || Number.isNaN(+req.params.id)) {
       throw new AppError("Invalid Attendee Id.", StatusCodes.NOT_FOUND);
     }
     const data = await getAttendeeDashboard(req.params.id);

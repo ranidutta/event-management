@@ -1,39 +1,30 @@
-function shapeAttendeeDashboard(rows) {
+const { StatusCodes } = require("http-status-codes");
+const {AppError} = require("../middlewares/appError");
+
+function shapeAttendeeDashboard(attendee, eventRows = [], speakerRows = []) {
     try{
-        const out = { attendee: { name: '', email: '' }, events: [] };
-        const map = new Map();
-
-        for (const r of rows) {
-            if (!out.attendee.name) {
-            out.attendee = { name: r.attendee_name, email: r.attendee_email };
+        const speakersByEvent = speakerRows.reduce((acc, row) => {
+            if (!acc[row.event_id]) {
+                acc[row.event_id] = [];
             }
-
-            const key = `${r.title}|${r.start_date}|${r.end_date}`;
-            if (!map.has(key)) {
-            map.set(key, {
-                title: r.title,
-                description: r.description,
-                start_date: r.start_date,
-                end_date: r.end_date,
-                speakers: [],
+            acc[row.event_id].push({
+                name: row.name,
+                email: row.email
             });
-            }
+            return acc;
+        }, {});
 
-                if (r.speaker_name && r.speaker_email) {
-                const ev = map.get(key);
-                if (!ev.speakers.some((s) => s.email === r.speaker_email)) {
-                    ev.speakers.push({ name: r.speaker_name, email: r.speaker_email });
-                }
-                }
-            }
-
-            out.events = Array.from(map.values());
-            return out;
-
+        const events = eventRows.map(e => ({
+            title: e.title,
+            description: e.description,
+            start_date: e.start_date,
+            end_date: e.end_date,
+            speakers: speakersByEvent[e.id]
+        }));
+        return { attendee, events };
     } catch (err) {
-        throw new AppError(err.message ,StatusCodes.INTERNAL_SERVER_ERROR);
+        throw new AppError(err.message, StatusCodes.INTERNAL_SERVER_ERROR);
     }
-
 }
 
 module.exports = shapeAttendeeDashboard;
