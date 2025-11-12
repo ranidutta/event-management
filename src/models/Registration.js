@@ -1,50 +1,22 @@
-// models/registration.model.js
-const db = require('../config/knexfile'); // your knex instance
 
-/**
- * Registration model — using Knex directly.
- * Provides helper functions for common queries.
- */
-const TABLE = 'registrations';
+const db = require('../config/knexfile');
+
+const TABLE = 'registration';
 
 const Registration = {
-  // Create a registration (with dedupe check)
-  async create(data) {
-    const exists = await db(TABLE)
-      .where({ attendee_id: data.attendee_id, event_id: data.event_id })
-      .first();
-    if (exists) {
-      throw new Error('Registration already exists for this attendee and event.');
-    }
-
-    const [id] = await db(TABLE).insert(data);
-    return { id, ...data };
+  async geteventRows(attendeeId) {
+    return db('registrations as r')
+        .join('events as e', 'e.id','r.event_id')
+        .where('r.attendee_id', attendeeId)
+        .orderBy('e.start_date', 'asc')
+        .select('e.id', 'e.title', 'e.description','e.start_date', 'e.end_date');
   },
 
-  // Get all registrations
-  async findAll() {
-    return db(TABLE).select('*');
-  },
-
-  // Find one by ID
-  async findById(id) {
-    return db(TABLE).where({ id }).first();
-  },
-
-  // Get registrations by attendee
-  async findByAttendee(attendeeId) {
-    return db(TABLE).where({ attendee_id: attendeeId });
-  },
-
-  // Get registrations by event
-  async findByEvent(eventId) {
-    return db(TABLE).where({ event_id: eventId });
-  },
-
-  // Delete by ID
-  async delete(id) {
-    return db(TABLE).where({ id }).del();
-  },
+  async getattendeeRows(eventIds) {
+    return db('registrations as r')
+        .join('attendees as a', 'a.id', 'r.attendee_id')
+        .whereIn('r.event_id', eventIds)
+        .select('r.event_id', 'a.name', 'a.email');
+  }
 };
-
 module.exports = Registration;

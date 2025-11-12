@@ -21,7 +21,7 @@ function shapeAttendeeDashboard(attendee, eventRows = [], speakerRows = []) {
             end_date: e.end_date,
             speakers: speakersByEvent[e.id]
         }));
-        return { attendee, events };
+        return { attendee: { name: attendee.name, email: attendee.email}, events };
     } catch (err) {
         throw new AppError(err.message, StatusCodes.INTERNAL_SERVER_ERROR);
     }

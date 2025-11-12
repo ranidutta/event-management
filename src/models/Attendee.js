@@ -1,25 +1,15 @@
-// const { Model } = require('objection');
+const db = require('../config/knexfile');
 
-// class Attendee extends Model {
-//   static get tableName() {
-//     return 'attendees';
-//   }
+const TABLE = 'attendees';
 
-//   static get idColumn() {
-//     return 'id';
-//   }
+const Attendee = {
+  // Find a specific speaker by ID
+  async findById(id) {
+    return db(TABLE)
+        .where('id', id)
+        .select('id', 'name', 'email')
+        
+  },
+};
 
-//   static get jsonSchema() {
-//     return {
-//       type: 'object',
-//       required: ['name', 'email'],
-//       properties: {
-//         id: { type: 'integer' },
-//         name: { type: 'string', maxLength: 120 },
-//         email: { type: 'string', maxLength: 190 },
-//       },
-//     };
-//   }
-// }
-
-// module.exports = Attendee;
+module.exports = Attendee;
